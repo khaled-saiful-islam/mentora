@@ -484,6 +484,11 @@ and about 650 frontend tests.
 
 Forked from [Pelita](https://github.com/khaled-saiful-islam/pelita).
 
+## Contributing
+
+New here? [CONTRIBUTING.md](CONTRIBUTING.md) takes you from a fresh clone to a pull request. Issues marked
+[good first issue](https://github.com/khaled-saiful-islam/mentora/labels/good%20first%20issue) are a good place to start.
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
