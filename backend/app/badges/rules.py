@@ -143,11 +143,12 @@ class SkillMaster:
     description: str = "80% or more on one skill, across three sets."
     hint: str = "Master a skill across 3 different sets."
 
-    def evaluate(self, ctx: Context) -> Award | None:
-        for tally in ctx.skills:
-            if tally.sets >= 3 and tally.total >= 8 and tally.correct / tally.total >= 0.8:
-                return Award(self.key, f"skill:{tally.skill}", "A true master of this skill!")
-        return None
+    def evaluate(self, ctx: Context) -> list[Award]:
+        return [
+            Award(self.key, f"skill:{tally.skill}", "A true master of this skill!")
+            for tally in ctx.skills
+            if tally.sets >= 3 and tally.total >= 8 and tally.correct / tally.total >= 0.8
+        ]
 
 
 # --- games (§23) ---------------------------------------------------------------

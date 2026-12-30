@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from app.badges.base import Context, SkillTally
+from app.badges.base import Award, Context, SkillTally
 from app.badges.catalog import CATALOG, RULES
 
 NOW = datetime(2026, 9, 25, 10, tzinfo=UTC)
@@ -25,8 +25,19 @@ BASE = Context(
 )
 
 
+def awards_for(ctx: Context) -> list[Award]:
+    awards: list[Award] = []
+    for rule in RULES:
+        result = rule.evaluate(ctx)
+        if isinstance(result, list):
+            awards.extend(result)
+        elif result is not None:
+            awards.append(result)
+    return awards
+
+
 def earned(ctx: Context) -> set[str]:
-    return {award.badge for rule in RULES if (award := rule.evaluate(ctx))}
+    return {award.badge for award in awards_for(ctx)}
 
 
 @pytest.mark.parametrize(
@@ -71,6 +82,39 @@ def test_finishing_on_the_due_day_is_not_early() -> None:
 
 def test_a_skill_needs_three_sets_to_be_mastered() -> None:
     assert "skill_master" not in earned(replace(BASE, skills=(SkillTally("x", 10, 10, 2),)))
+
+
+def test_every_mastered_skill_earns_its_own_skill_master_badge() -> None:
+    got = [
+        award
+        for award in awards_for(
+            replace(
+                BASE,
+                skills=(
+                    SkillTally("light", 9, 10, 3),
+                    SkillTally("sound", 10, 10, 4),
+                    SkillTally("heat", 5, 10, 3),
+                ),
+            )
+        )
+        if award.badge == "skill_master"
+    ]
+    assert {award.scope for award in got} == {"skill:light", "skill:sound"}
+
+
+def test_skill_master_scopes_are_stable_for_deduplication() -> None:
+    ctx = replace(
+        BASE,
+        skills=(
+            SkillTally("light", 9, 10, 3),
+            SkillTally("sound", 10, 10, 4),
+        ),
+    )
+    first = {(a.badge, a.scope) for a in awards_for(ctx)}
+    second = {(a.badge, a.scope) for a in awards_for(ctx)}
+    assert first == second
+    assert ("skill_master", "skill:light") in first
+    assert ("skill_master", "skill:sound") in first
 
 
 def test_the_catalog_names_every_badge_including_the_podium() -> None:
