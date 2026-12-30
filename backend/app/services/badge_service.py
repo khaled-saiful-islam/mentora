@@ -40,7 +40,13 @@ class BadgeService:
 
     async def after_attempt(self, loaded: Loaded, practice_completed: int) -> list[Earned]:
         ctx = await self._context(loaded, practice_completed)
-        awards = [award for rule in RULES if (award := rule.evaluate(ctx)) is not None]
+        awards: list[Award] = []
+        for rule in RULES:
+            result = rule.evaluate(ctx)
+            if isinstance(result, list):
+                awards.extend(result)
+            elif result is not None:
+                awards.append(result)
         return await self._grant(loaded.attempt.student_id, awards, loaded.attempt.assignment_id)
 
     async def finalize_podium(self, assignment: Assignment, podium: list[tuple[UUID, int]]) -> None:

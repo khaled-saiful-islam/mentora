@@ -150,9 +150,9 @@ The time zone for "a day" is `DEFAULT_TIMEZONE`. Set it to
 - **Classmates' buddies are drawn grown** on leaderboards, in live rooms and
   in results. Only the student's own buddy, and a parent's child's, show their
   stage.
-- **The Skill Master badge only ever looks at the first mastered skill**: an
-  older quirk of `badges/rules.py`, left as is. Growth checks every skill
-  itself.
+- **The Skill Master badge awards one badge per mastered skill**:
+  `SkillMaster` in `badges/rules.py` now returns all qualifying skills, and
+  `BadgeService._grant` skips any `(student_id, badge, scope)` already earned.
 - **Growth is counted in the request that finished the work.** A failure in
   the reaction is logged and the work stands, but that growth is lost.
 - **The stage thresholds live in two places** (`rules.py` and `growth.ts`).
